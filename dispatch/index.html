@@ -562,8 +562,14 @@ async function resolveRole(id){
 }
 
 // 인증 성공 시 화면 전환 + 데이터 로딩 (RLS 때문에 로그인 후에만 로딩)
+let _entering=false;
 async function enterApp(id){
-  const role=await resolveRole(id);
+  /* 자동 진입(boot)과 로그인이 겹치면 상단 단추(정산·계정관리·로그아웃)가 두 번 붙던 것 방지 */
+  if(_entering||currentUser) return;
+  _entering=true;
+  let role;
+  try{ role=await resolveRole(id); }finally{ _entering=false; }
+  if(currentUser) return;
   currentUser={id,role};
   document.getElementById('login-screen').style.display='none';
   applyRoleUI();
@@ -604,11 +610,13 @@ function roleBadgeHTML(role){
 function applyRoleUI(){
   const role=currentUser.role;
   const toolbar=document.querySelector('.toolbar');
+  document.querySelectorAll('[data-roleui]').forEach(el=>el.remove());
 
   // 사용자 정보 표시
   const userInfo=document.createElement('span');
   userInfo.style.cssText='font-size:11.5px;color:#888;display:flex;align-items:center;gap:5px;';
   userInfo.innerHTML=`${roleBadgeHTML(role)} <span>${currentUser.id}</span>`;
+  userInfo.dataset.roleui='1';
   toolbar.appendChild(userInfo);
 
   // ADMIN만 계정관리 버튼
@@ -618,12 +626,14 @@ function applyRoleUI(){
     btn.style.cssText='background:#7a20c8;color:#fff;border-color:#7a20c8;';
     btn.textContent='👤 계정관리';
     btn.onclick=openAccountModal;
+    btn.dataset.roleui='1';
     toolbar.appendChild(btn);
     const sbtn=document.createElement('button');
     sbtn.className='tbtn';
     sbtn.style.cssText='background:#b8860b;color:#fff;border-color:#b8860b;';
     sbtn.textContent='💰 정산';
     sbtn.onclick=openSettle;
+    sbtn.dataset.roleui='1';
     document.getElementById('excelBtn').after(sbtn);
   }
 
@@ -633,6 +643,7 @@ function applyRoleUI(){
   logoutBtn.style.cssText='background:#555;color:#fff;border-color:#555;';
   logoutBtn.textContent='🚪 로그아웃';
   logoutBtn.onclick=doLogout;
+  logoutBtn.dataset.roleui='1';
   toolbar.appendChild(logoutBtn);
 
   // OPERATOR: 객실 가능 여부만 보면 되므로 저장·엑셀저장·취소목록을 숨긴다(달력 요금도 숨김 — renderTable 참고)
