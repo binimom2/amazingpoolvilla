@@ -1956,10 +1956,10 @@ async function settleExcel(){
     const num=v=>v===''||v==null?null:Number(v);
     /* ── 1장 「정산」 = 한눈에 보는 정산서(사장님 2026-11-18 양식) ──
          제목(가운데) → 로드율(이름 · 객실박 · % ) → 지출 → 지출 합계 · 순이익.
-         4칸만 쓴다: A 이름/항목 · B 객실박 · C 숫자(%·금액) · D 「%」 글자.
+         왼쪽 4칸: A 이름/항목 · B 객실박 · C 숫자(%·금액) · D 「%」 글자. 오른쪽 F·G = 경상지출 상세.
        ── 2장 「예약 목록」 = 그 달 체크인 예약과 매출·입금 합계(예전 1장 위쪽) */
     const C=(r,i,o)=>{ const c=r.getCell(i); Object.assign(c,o); return c; };
-    const t=ws.addRow([`풀빌라 ${stM+1}월 정산서`]); ws.mergeCells(t.number,1,t.number,4);
+    const t=ws.addRow([`풀빌라 ${stM+1}월 정산서`]); ws.mergeCells(t.number,1,t.number,f.miscItems.length?7:4);
     C(t,1,{font:{...F,size:14,bold:true},alignment:{horizontal:'center'}}); t.height=24;
     if(lGot){
       const l=stLoad(lGot,stY,stM), p=n=>Math.round(n/l.total*100);
@@ -1983,11 +1983,17 @@ async function settleExcel(){
     const er=ws.addRow(['지출 합계','',exp,'']); bold(er); money(er);
     const net=ws.addRow(['순이익','',sales-exp,'']); bold(net); money(net);
     C(net,3,{font:{...F,bold:true,size:12,color:{argb:sales-exp<0?'FFC0392B':'FF1E7A45'}}});
-    if(f.miscItems.length){
-      ws.addRow([]); const mh=ws.addRow(['경상지출 상세','','금액','']); head(mh); ws.mergeCells(mh.number,3,mh.number,4);
-      f.miscItems.forEach(i=>money(ws.addRow([i.n,'',num(i.a),''])));
+    /* 경상지출 상세는 아래로 늘어뜨리지 않고 오른쪽(F·G칸)에 — 한눈에(사장님 2026-12-02) */
+    const mi=f.miscItems;
+    if(mi.length){
+      const put=(n,a,b,o)=>[a,b].forEach((v,i)=>C(ws.getRow(n),6+i,{value:v,...o,...(i?{numFmt:'#,##0;[Red]-#,##0;"-"'}:{})}));
+      put(2,'경상지출 상세','금액',{font:{...F,bold:true},fill:{type:'pattern',pattern:'solid',fgColor:{argb:'FFFAF0E0'}},border:{bottom:{style:'thin',color:{argb:'FFC8A060'}}}});
+      C(ws.getRow(2),7,{alignment:{horizontal:'center'}});
+      mi.forEach((i,n)=>put(3+n,i.n,num(i.a),{}));
+      put(3+mi.length,'합계',mi.reduce((s,i)=>s+(num(i.a)||0),0),{font:{...F,bold:true},border:{top:{style:'medium',color:{argb:'FF999999'}}}});
     }
-    [16,10,10,4].forEach((w,i)=>ws.getColumn(i+1).width=w);
+    [23,10,10,4,3,20,11].forEach((w,i)=>{ if(i<4||mi.length) ws.getColumn(i+1).width=w; });
+    ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true};
     /* 2장 — 예약 목록 */
     const ws2=wb.addWorksheet('예약 목록');
     const t2=ws2.addRow([`풀빌라 ${stM+1}월 예약 목록`]); t2.getCell(1).font={...F,size:14,bold:true}; ws2.addRow([]);
