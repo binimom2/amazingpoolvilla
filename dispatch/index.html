@@ -1981,6 +1981,7 @@ async function settleExcel(){
     const money=r=>{ C(r,3,{numFmt:'#,##0;[Red]-#,##0;"-"'}); ws.mergeCells(r.number,3,r.number,4); };
     let exp=0; SETTLE_ITEMS.forEach(([k,lb])=>{ const v=num(f[k]); exp+=v||0; money(ws.addRow([lb,'',v,''])); });
     const er=ws.addRow(['지출 합계','',exp,'']); bold(er); money(er);
+    const sr=ws.addRow(['매출','',sales,'']); bold(sr); money(sr);
     const net=ws.addRow(['순이익','',sales-exp,'']); bold(net); money(net);
     C(net,3,{font:{...F,bold:true,size:12,color:{argb:sales-exp<0?'FFC0392B':'FF1E7A45'}}});
     /* 경상지출 상세는 아래로 늘어뜨리지 않고 오른쪽(F·G칸)에 — 한눈에(사장님 2026-12-02) */
