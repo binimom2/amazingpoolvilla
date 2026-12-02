@@ -472,7 +472,7 @@ td.td-paid input[type=checkbox]{width:13px;height:13px;cursor:pointer;accent-col
 
 <!-- 월 정산 모달(관리자) -->
 <div id="settle-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:8000;align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:12px;width:96%;max-width:1000px;max-height:94vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,0.25);">
+  <div style="background:#fff;border-radius:12px;width:96%;max-width:1320px;max-height:94vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,0.25);">
     <div style="background:linear-gradient(135deg,#b8860b,#8a6408);color:#fff;padding:12px 16px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:8px;">
       <button class="st-mnav" onclick="settleMove(-1)" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;">◀</button>
       <span id="settle-title" style="font-size:15px;font-weight:700;"></span>
@@ -2055,7 +2055,7 @@ async function renderSettle(){
       </tr></thead><tbody>${list}</tbody>
       ${rows.length?`<tfoot><tr style="background:#faf6f0;font-weight:700;position:sticky;bottom:0"><td style="${td}" colspan="3">합계</td><td style="${td}text-align:right">${nights}</td><td style="${td}text-align:right" title="박당 평균">${avg.toLocaleString()}</td><td style="${td}text-align:right">${sales.toLocaleString()}</td><td style="${td}"></td></tr></tfoot>`:''}</table>
     </div>
-    <div style="flex:1 1 300px;min-width:280px;">
+    <div style="flex:1 1 280px;min-width:260px;">
     <div style="font-size:12.5px;font-weight:700;color:#5a2d75;margin-bottom:4px;">지출</div>
     ${inp}
     <div style="border-top:2px solid #eee;margin-top:10px;padding-top:8px;font-size:13px;">
@@ -2065,7 +2065,7 @@ async function renderSettle(){
     </div>
     <div style="text-align:right;margin-top:10px;"><button class="tbtn tbtn-save" style="display:inline-block" onclick="saveSettle()">저장 ✓</button></div>
     </div>
-    <div style="flex:1 1 230px;min-width:230px;">
+    <div style="flex:1 1 220px;min-width:210px;">
     <div style="font-size:12.5px;font-weight:700;color:#5a2d75;margin-bottom:4px;">경상지출 상세 <span style="font-weight:400;color:#999;font-size:11px">— 합계가 경상지출계로</span></div>
     <div id="st-miscList">${mItems.map(i=>stMiscRow(i.n,i.a)).join('')}</div>
     <button class="tbtn" style="margin-top:4px" onclick="stMiscAdd()">＋ 추가</button>
