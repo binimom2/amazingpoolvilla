@@ -419,6 +419,7 @@ td.td-paid input[type=checkbox]{width:13px;height:13px;cursor:pointer;accent-col
       <div class="color-picker-row" id="colorPicker"></div>
 
     </div>
+    <div id="dispatch-date-box" style="display:none;margin:0 18px 8px;padding:6px 10px;background:#f3f0fa;border:1px solid #d6cdea;border-radius:7px;font-size:11px;color:#5a3d8a;"></div>
     <div id="amend-history-box" style="display:none;margin:0 18px 8px;padding:8px 10px;background:#fff8e8;border:1px solid #f0c040;border-radius:7px;font-size:10.5px;color:#7a5800;"></div>
     <div class="modal-ft">
       <button class="tbtn tbtn-del" onclick="clearCell()">예약 삭제</button>
@@ -1235,6 +1236,18 @@ function openModal(dateStr,ri){
   document.getElementById('amendBtn').style.display=isExisting?'':'none';
   document.getElementById('amendRoomBtn').style.display=isExisting?'':'none';
 
+  // 수배 입력일 표시 (모달 하단)
+  const ddBox=document.getElementById('dispatch-date-box');
+  const fmtDT=iso=>{const t=new Date(iso);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;};
+  if(isExisting){
+    ddBox.style.display='';
+    let html='📝 <b>수배 입력일</b> : '+(d.createdAt?fmtDT(d.createdAt):'<span style="color:#999;">기록 없음 (기능 추가 전 예약)</span>');
+    if(d.updatedAt&&d.updatedAt!==d.createdAt) html+=' <span style="color:#999;font-size:10px;">· 최종 수정 '+fmtDT(d.updatedAt)+'</span>';
+    ddBox.innerHTML=html;
+  } else {
+    ddBox.style.display='none';
+  }
+
   // AMEND 이력 표시
   const histBox=document.getElementById('amend-history-box');
   const hist=d.amendHistory;
@@ -1372,12 +1385,16 @@ async function saveModal(){
     if(nightMates.indexOf(m)>=0) row.nights=String(nights);
     allData[k]=row;
   });
+  const savedAt=new Date().toISOString();
   targetRooms.forEach(tri=>{
     /* 고쳐 저장할 때 AMEND 이력과 그룹 표는 그대로 남긴다
        (예전엔 통째로 덮어써서 이력이 지워졌다) */
     const old=allData[`${ciStr}_${tri}`]||{};
     const row={...payload};
     if(old.amendHistory) row.amendHistory=old.amendHistory;
+    /* 수배 입력일: 처음 저장할 때 한 번만 찍고, 고쳐 저장하면 최종 수정일만 바뀐다 */
+    row.createdAt=old.createdAt||savedAt;
+    row.updatedAt=savedAt;
     if(gid) row.gid=gid;
     allData[`${ciStr}_${tri}`]=row;
   });
