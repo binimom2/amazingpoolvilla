@@ -1241,7 +1241,23 @@ function openModal(dateStr,ri){
   const fmtDT=iso=>{const t=new Date(iso);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;};
   if(isExisting){
     ddBox.style.display='';
-    let html='📝 <b>수배 입력일</b> : '+(d.createdAt?fmtDT(d.createdAt):'<span style="color:#999;">기록 없음 (기능 추가 전 예약)</span>');
+    /* 입력일 기록이 없는 옛 예약: 남아 있는 흔적 중 가장 이른 시각으로 추정한다.
+       - 묶음표(gid)= 'g'+저장시각(36진수)+난수4자리 → 묶음으로 처음 저장한 시각
+       - AMEND 이력(movedAt) → 그 시각엔 이미 예약이 있었음
+       어느 쪽이든 「늦어도 이때 이전에 입력」이라는 뜻이므로 '이전'으로 표시. 화면 표시만, 저장은 안 함 */
+    let guess=null;
+    if(!d.createdAt){
+      const ts=[];
+      if(typeof d.gid==='string'&&/^g[0-9a-z]{6,}$/.test(d.gid)){
+        const t=parseInt(d.gid.slice(1,-4),36);
+        if(t>Date.UTC(2026,0,1)&&t<=Date.now()) ts.push(t);
+      }
+      (d.amendHistory||[]).forEach(h=>{const t=Date.parse(h.movedAt);if(t) ts.push(t);});
+      if(ts.length) guess=new Date(Math.min(...ts)).toISOString();
+    }
+    let html='📝 <b>수배 입력일</b> : '+(d.createdAt?fmtDT(d.createdAt)
+      :guess?fmtDT(guess)+' 이전 <span style="color:#999;font-size:10px;">(묶음·변경 기록으로 추정)</span>'
+      :'<span style="color:#999;">기록 없음 (기능 추가 전 예약)</span>');
     if(d.updatedAt&&d.updatedAt!==d.createdAt) html+=' <span style="color:#999;font-size:10px;">· 최종 수정 '+fmtDT(d.updatedAt)+'</span>';
     ddBox.innerHTML=html;
   } else {
